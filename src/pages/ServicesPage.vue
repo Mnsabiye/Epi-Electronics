@@ -1,4 +1,5 @@
 <script setup>
+import { settings, waLink } from '../data/store.js'
 import { ref } from 'vue'
 
 const auditName = ref('')
@@ -18,7 +19,7 @@ function submitAuditForm() {
   if (!auditName.value.trim() || !auditOrg.value.trim() || !auditPhone.value.trim()) return
   auditSubmitted.value = true
   const msg = `Bonjour EPI Electronics (Services IT & Audit),\n*Contact:* ${auditName.value}\n*Organisation:* ${auditOrg.value}\n*Téléphone:* ${auditPhone.value}\n*Localisation:* ${auditCity.value}\n*Besoin:* ${auditNeed.value}`
-  window.open(`https://wa.me/25767405262?text=${encodeURIComponent(msg)}`, '_blank', 'noopener')
+  window.open(waLink(msg), '_blank', 'noopener')
 }
 </script>
 
@@ -509,7 +510,7 @@ function submitAuditForm() {
                 </div>
                 <div>
                   <span class="block font-bold text-primary">Ligne Directe</span>
-                  <span>+257 67 40 52 62</span>
+                  <span>{{ settings.contact.phone }}</span>
                 </div>
               </div>
             </div>

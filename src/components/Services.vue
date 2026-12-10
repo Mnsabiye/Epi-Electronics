@@ -1,4 +1,5 @@
 <script setup>
+import { waLink } from '../data/store.js'
 </script>
 
 <template>
@@ -51,7 +52,7 @@
               <span class="material-symbols-outlined text-sm">chevron_right</span>
             </router-link>
             <a
-              href="https://wa.me/25767405262?text=Bonjour%20EPI%20Electronics,%20je%20souhaite%20souscrire%20un%20contrat%20de%20maintenance%20IT"
+              :href="waLink('Bonjour EPI Electronics, je souhaite souscrire un contrat de maintenance IT')"
               target="_blank"
               rel="noopener"
               class="text-xs text-[#15803d] font-semibold hover:underline"
@@ -141,7 +142,7 @@
               <span class="material-symbols-outlined text-sm">chevron_right</span>
             </router-link>
             <a
-              href="https://wa.me/25767405262?text=Bonjour%20EPI%20Electronics,%20je%20souhaite%20contacter%20un%20ing%C3%A9nieur%20r%C3%A9seau"
+              :href="waLink('Bonjour EPI Electronics, je souhaite contacter un ingénieur réseau')"
               target="_blank"
               rel="noopener"
               class="text-xs text-[#15803d] font-semibold hover:underline"

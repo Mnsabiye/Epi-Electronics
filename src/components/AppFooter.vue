@@ -1,4 +1,5 @@
 <script setup>
+import { settings } from '../data/store.js'
 </script>
 
 <template>
@@ -110,10 +111,10 @@
             <p class="text-on-surface-variant">Lun - Ven: 08h00 - 18h00 (Sans interruption)</p>
             <p class="text-on-surface-variant">Samedi: 08h30 - 13h30</p>
             <p class="font-label-md text-label-md text-primary mt-space-sm font-bold">
-              Service Client: <a href="tel:+25767405262" class="hover:underline">+257 67 40 52 62</a>
+              Service Client: <a :href="`tel:+${settings.contact.whatsapp}`" class="hover:underline">{{ settings.contact.phone }}</a>
             </p>
             <p class="text-on-surface-variant">
-              Email: <a href="mailto:commercial@epielectronics.bi" class="hover:text-primary">commercial@epielectronics.bi</a>
+              Email: <a :href="`mailto:${settings.contact.email}`" class="hover:text-primary">{{ settings.contact.email }}</a>
             </p>
             <div class="mt-space-md pt-space-xs">
               <span class="inline-block px-space-sm py-1 bg-surface-container rounded font-label-sm text-label-sm text-primary font-semibold">

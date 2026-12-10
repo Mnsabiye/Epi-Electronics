@@ -1,9 +1,11 @@
 <script setup>
+import { waLink } from '../data/store.js'
 import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   products,
   formatBIF,
+  formatPrice,
   quoteBatch,
   addToQuoteBatch
 } from '../data/products.js'
@@ -198,7 +200,7 @@ function handleRfqSubmit() {
   if (!rfqOrg.value.trim() || !rfqPhone.value.trim()) return
   rfqSubmitted.value = true
   const msg = `Bonjour EPI Electronics (Appel d'Offres / Devis Flotte),\n*Organisation:* ${rfqOrg.value}\n*Téléphone:* ${rfqPhone.value}\n*Ville:* ${rfqCity.value}\n*Besoins:* ${rfqDetails.value || 'Demande de cotation parc IT'}`
-  window.open(`https://wa.me/25767405262?text=${encodeURIComponent(msg)}`, '_blank', 'noopener')
+  window.open(waLink(msg), '_blank', 'noopener')
 }
 </script>
 
@@ -499,7 +501,7 @@ function handleRfqSubmit() {
               </p>
               <a
                 class="inline-flex items-center gap-2 font-label-sm text-label-sm text-primary font-bold hover:underline pt-1"
-                href="https://wa.me/25767405262?text=Bonjour,%20je%20souhaite%20un%20devis%20institutionnel"
+                :href="waLink('Bonjour, je souhaite un devis institutionnel')"
                 rel="noopener"
                 target="_blank"
               >
@@ -606,7 +608,7 @@ function handleRfqSubmit() {
                       <span class="font-headline-sm text-headline-sm text-primary font-bold">
                         {{ formatBIF(product.price) }}
                       </span>
-                      <span class="font-label-md text-label-md text-on-surface font-semibold">BIF TTC</span>
+                      <span class="font-label-md text-label-md text-on-surface font-semibold" v-if="product.price != null">BIF TTC</span>
                     </div>
                     <span class="font-label-sm text-label-sm text-on-surface-variant truncate">
                       {{ product.priceSubtext }}
@@ -626,7 +628,7 @@ function handleRfqSubmit() {
                     </button>
                     <a
                       class="w-full py-2 px-2 rounded-lg bg-[#25d366] hover:bg-[#1ebd5b] text-white font-label-sm text-label-sm font-semibold transition-all flex items-center justify-center gap-1 shadow-sm"
-                      :href="`https://wa.me/25767405262?text=${encodeURIComponent('Bonjour, je souhaite commander immédiatement ' + product.name + ' (' + formatBIF(product.price) + ' BIF)')}`"
+                      :href="waLink('Bonjour, je souhaite commander immédiatement ' + product.name + ' (' + formatPrice(product.price) + ')')"
                       rel="noopener"
                       target="_blank"
                     >
@@ -649,7 +651,7 @@ function handleRfqSubmit() {
               <div class="flex items-center gap-space-md">
                 <a
                   class="text-primary font-semibold hover:underline flex items-center gap-1"
-                  href="https://wa.me/25767405262?text=Bonjour,%20merci%20de%20m'envoyer%20le%20catalogue%20PDF%20complet%20EPI%20Electronics"
+                  :href="waLink('Bonjour, merci de m\'envoyer le catalogue PDF complet EPI Electronics')"
                   rel="noopener"
                   target="_blank"
                 >

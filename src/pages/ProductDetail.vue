@@ -1,4 +1,5 @@
 <script setup>
+import { waLink } from '../data/store.js'
 import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
@@ -6,6 +7,7 @@ import {
   getProductBySlug,
   getCategoryBySlug,
   formatBIF,
+  formatPrice,
   addToQuoteBatch
 } from '../data/products.js'
 
@@ -121,7 +123,7 @@ function goToExpressQuote() {
                 <span class="font-headline-lg text-primary font-extrabold font-code-num">
                   {{ formatBIF(product.price) }}
                 </span>
-                <span class="font-title-md text-on-surface font-bold">BIF TTC</span>
+                <span v-if="product.price != null" class="font-title-md text-on-surface font-bold">BIF TTC</span>
               </div>
               <span class="font-label-sm text-xs text-on-surface-variant block mt-0.5">
                 {{ product.priceSubtext }}
@@ -197,7 +199,7 @@ function goToExpressQuote() {
               @click="goToExpressQuote"
             >
               <span class="material-symbols-outlined text-base">request_quote</span>
-              <span>Générer Proforma OBR ({{ formatBIF(product.price * qty) }} BIF)</span>
+              <span>Générer Proforma OBR ({{ formatPrice(product.price == null ? null : product.price * qty) }})</span>
             </button>
 
             <button
@@ -213,7 +215,7 @@ function goToExpressQuote() {
 
             <a
               class="py-3 px-4 rounded-xl bg-[#25d366] hover:bg-[#1ebd5b] text-white font-label-md text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-sm"
-              :href="`https://wa.me/25767405262?text=${encodeURIComponent('Bonjour EPI Electronics, je souhaite commander ' + qty + 'x ' + product.name + ' (REF: ' + product.ref + ')')}`"
+              :href="waLink('Bonjour EPI Electronics, je souhaite commander ' + qty + 'x ' + product.name + ' (REF: ' + product.ref + ')')"
               rel="noopener"
               target="_blank"
             >
@@ -257,7 +259,7 @@ function goToExpressQuote() {
                 {{ rel.name }}
               </h3>
               <span class="font-code-num text-xs text-primary font-bold block mt-1">
-                {{ formatBIF(rel.price) }} BIF
+                {{ formatPrice(rel.price) }}
               </span>
             </div>
           </router-link>

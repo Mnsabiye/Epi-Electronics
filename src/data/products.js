@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import { ref, reactive } from 'vue'
 
 // Shared Quote Batch (Lot Devis) state
 export const quoteBatch = ref([])
@@ -16,7 +16,7 @@ export const addToQuoteBatch = (product, count = 1) => {
       slug: product.slug || product.id,
       name: product.name,
       ref: (product.ref || '').replace(/^REF:\s*/i, ''),
-      price: product.price || 2500000,
+      price: product.price ?? null,
       qty: count,
       quantity: count
     })
@@ -1082,30 +1082,38 @@ const categorySlugAliases = {
   'onduleurs-energie-apc': 'onduleurs-protection'
 }
 
-export const categories = Object.values(productCategories).map((cat) => ({
-  ...cat,
-  name: cat.shortTitle || cat.title,
-  shortName: cat.title,
-  materialIcon: cat.icon,
-  image: cat.heroImage
-}))
+// Filled at startup from the database (see store.js). productCategories above is only the offline fallback.
+export const categories = reactive([])
+export const products = reactive([])
 
-export const products = Object.values(productCategories).flatMap((cat) =>
-  cat.products.map((p) => ({
-    ...p,
-    ref: (p.ref || '').replace(/^REF:\s*/i, ''),
-    image: p.image || (p.images && p.images[0] ? p.images[0].src : '/assets/img/stitch/06-hp-elitebook-840-g10.jpg'),
-    shortDesc: p.shortDesc || p.description,
-    description: p.longDescription || p.description,
-    priceSubtext: p.priceSubtext || p.priceNote || 'Tarif HTVA (Facture OBR)',
-    categorySlug: cat.slug,
-    stockType: p.hub === 'express' ? 'express' : 'stock',
-    homeSpecs: (p.homeSpecs || (p.specs || []).slice(0, 2)).map((s) => ({
-      label: (s.label || '').replace(/\s*:\s*$/, ''),
-      value: s.value
-    }))
-  }))
-)
+export function setCatalogue(cats) {
+  categories.splice(0, categories.length, ...cats.map((cat) => ({
+    ...cat,
+    name: cat.shortTitle || cat.title,
+    shortName: cat.title,
+    materialIcon: cat.icon,
+    image: cat.heroImage
+  })))
+  products.splice(0, products.length, ...cats.flatMap((cat) =>
+    cat.products.map((p) => {
+      const note = p.priceNote || 'Tarif HTVA (Facture OBR)'
+      return {
+        ...p,
+        ref: (p.ref || '').replace(/^REF:\s*/i, ''),
+        image: p.images?.[0]?.src || '/logo.png',
+        shortDesc: p.description,
+        description: p.longDescription || p.description,
+        priceSubtext: p.inStock === false ? `Rupture de stock • ${note}` : note,
+        categorySlug: cat.slug,
+        stockType: p.hub === 'express' ? 'express' : 'stock',
+        homeSpecs: (p.homeSpecs || (p.specs || []).slice(0, 2)).map((x) => ({
+          label: (x.label || '').replace(/\s*:\s*$/, ''),
+          value: x.value
+        }))
+      }
+    })
+  ))
+}
 
 export const getAllProducts = () => products
 

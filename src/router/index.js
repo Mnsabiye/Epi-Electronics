@@ -94,6 +94,12 @@ const routes = [
         }
     },
     {
+        path: '/admin',
+        name: 'Admin',
+        component: () => import('../pages/admin/AdminApp.vue'),
+        meta: { title: 'Administration - EPI Electronics', admin: true }
+    },
+    {
         path: '/:pathMatch(.*)*',
         name: 'NotFound',
         component: NotFound,

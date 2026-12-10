@@ -1,4 +1,5 @@
 <script setup>
+import { settings, waLink } from '../data/store.js'
 import { ref } from 'vue'
 
 const isReduced = ref(false)
@@ -38,10 +39,10 @@ const isReduced = ref(false)
 
       <a
         class="flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_8px_24px_rgba(37,211,102,0.38)] hover:bg-[#1ebe5d] hover:scale-105 transition-all"
-        href="https://wa.me/25767405262?text=Bonjour%20EPI%20Electronics,%20je%20souhaite%20un%20devis"
+        :href="waLink('Bonjour EPI Electronics, je souhaite un devis')"
         rel="noopener"
         target="_blank"
-        title="WhatsApp Direct (+257 67 40 52 62)"
+        :title="`WhatsApp Direct (${settings.contact.phone})`"
         aria-label="Contacter sur WhatsApp"
       >
         <svg class="w-7 h-7 fill-current" viewBox="0 0 24 24" aria-hidden="true">

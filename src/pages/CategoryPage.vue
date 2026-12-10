@@ -1,4 +1,5 @@
 <script setup>
+import { waLink } from '../data/store.js'
 import { ref, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import {
@@ -6,6 +7,7 @@ import {
   getCategoryBySlug,
   getProductsByCategory,
   formatBIF,
+  formatPrice,
   addToQuoteBatch
 } from '../data/products.js'
 
@@ -152,7 +154,7 @@ function handleAddToQuote(product) {
                   <span class="font-headline-sm text-headline-sm text-primary font-bold">
                     {{ formatBIF(product.price) }}
                   </span>
-                  <span class="font-label-md text-label-md text-on-surface font-semibold">BIF TTC</span>
+                  <span class="font-label-md text-label-md text-on-surface font-semibold" v-if="product.price != null">BIF TTC</span>
                 </div>
                 <span class="font-label-sm text-label-sm text-on-surface-variant truncate">
                   {{ product.priceSubtext }}
@@ -172,7 +174,7 @@ function handleAddToQuote(product) {
                 </button>
                 <a
                   class="w-full py-2 px-2 rounded-lg bg-[#25d366] hover:bg-[#1ebd5b] text-white font-label-sm text-label-sm font-semibold transition-all flex items-center justify-center gap-1 shadow-sm"
-                  :href="`https://wa.me/25767405262?text=${encodeURIComponent('Bonjour, je souhaite commander immédiatement ' + product.name + ' (' + formatBIF(product.price) + ' BIF)')}`"
+                  :href="waLink('Bonjour, je souhaite commander immédiatement ' + product.name + ' (' + formatPrice(product.price) + ')')"
                   rel="noopener"
                   target="_blank"
                 >

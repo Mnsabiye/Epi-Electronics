@@ -1,4 +1,5 @@
 <script setup>
+import { settings, waLink } from '../data/store.js'
 import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import {
@@ -7,7 +8,8 @@ import {
   clearQuoteBatch,
   getProductBySlug,
   addToQuoteBatch,
-  formatBIF
+  formatBIF,
+  formatPrice
 } from '../data/products.js'
 
 const route = useRoute()
@@ -16,68 +18,7 @@ const currentStep = ref(1)
 const besoinType = ref('Équipement Matériel Hardware')
 
 // Standard configurator equipment lines (matching Stitch Step 2)
-const equipmentLines = ref([
-  {
-    id: 'laptops',
-    title: 'Laptops Professionnels (HP ProBook / Dell Latitude)',
-    subtitle: 'Core i5/i7, 16 Go RAM, 512 Go SSD NVMe, Windows 11 Pro',
-    shortLabel: 'Laptops Pro HP/Dell',
-    unitPrice: 2800000,
-    checked: true,
-    qty: 5,
-    max: 100
-  },
-  {
-    id: 'desktops',
-    title: 'Ordinateurs Fixes & Écrans 24" FHD',
-    subtitle: 'HP EliteDesk / Dell OptiPlex • Écran IPS Antireflet, Clavier/Souris',
-    shortLabel: 'PC Fixes & Écrans 24"',
-    unitPrice: 1950000,
-    checked: true,
-    qty: 3,
-    max: 100
-  },
-  {
-    id: 'printers',
-    title: 'Imprimantes & Copieurs Multifonctions Réseau',
-    subtitle: 'HP LaserJet Enterprise / Epson EcoTank • Wi-Fi, Recto-Verso auto',
-    shortLabel: 'Imprimantes Pro Réseau',
-    unitPrice: 1650000,
-    checked: true,
-    qty: 2,
-    max: 50
-  },
-  {
-    id: 'ups',
-    title: 'Onduleurs Haute Protection (APC Smart-UPS)',
-    subtitle: 'Régulation automatique AVR contre coupures et variations de tension',
-    shortLabel: 'Onduleurs APC Régulés',
-    unitPrice: 400000,
-    checked: true,
-    qty: 4,
-    max: 50
-  },
-  {
-    id: 'networking',
-    title: 'Switchs Manageables & Routeurs Cisco / MikroTik',
-    subtitle: '24/48 Ports Gigabit PoE, Bornes Wi-Fi 6 d’entreprise',
-    shortLabel: 'Switchs / Routeurs Pro',
-    unitPrice: 1200000,
-    checked: false,
-    qty: 1,
-    max: 20
-  },
-  {
-    id: 'servers',
-    title: 'Serveurs d\'Entreprise Tour / Rack (HPE ProLiant / Dell PowerEdge)',
-    subtitle: 'Intel Xeon Silver, 32-64GB ECC, Contrôleur RAID matériel redondant',
-    shortLabel: 'Serveurs d\'Entreprise',
-    unitPrice: 19800000,
-    checked: false,
-    qty: 1,
-    max: 20
-  }
-])
+const equipmentLines = ref(settings.quote_lines.map((l) => ({ ...l })))
 
 // Step 3: Deployment
 const tailleParc = ref('1 à 5 postes')
@@ -137,27 +78,27 @@ const activeLines = computed(() => {
   const batch = quoteBatch.value.map((b) => ({
     key: `batch-${b.slug}`,
     label: `${b.qty}x ${b.name}`,
-    subtotal: b.qty * b.price
+    subtotal: b.price == null ? null : b.qty * b.price
   }))
 
   return [...batch, ...standard]
 })
 
 const totalAmount = computed(() =>
-  activeLines.value.reduce((acc, item) => acc + item.subtotal, 0)
+  activeLines.value.reduce((acc, item) => acc + (item.subtotal ?? 0), 0)
 )
 
 const whatsappHref = computed(() => {
   const linesStr =
     activeLines.value.length > 0
       ? activeLines.value
-          .map((i) => `- ${i.label} (${formatBIF(i.subtotal)} BIF)`)
+          .map((i) => `- ${i.label} (${formatPrice(i.subtotal)})`)
           .join('\n')
       : '- À définir avec un ingénieur commercial'
 
   const msg = `Bonjour EPI Electronics Burundi ! Je souhaite un devis officiel :\n*Société:* ${clientSociete.value} (${clientNif.value})\n*Contact:* ${clientNom.value}\n*Besoin:* ${besoinType.value}\n*Parc:* ${tailleParc.value}\n*Délai:* ${delai.value}\n*Lieu:* ${ville.value}\n*Articles:*\n${linesStr}\n*Total Estimé:* ${formatBIF(totalAmount.value)} BIF HTVA${clientNotes.value ? '\n*Notes:* ' + clientNotes.value : ''}`
 
-  return `https://wa.me/25767405262?text=${encodeURIComponent(msg)}`
+  return waLink(msg)
 })
 
 function submitEmailProforma() {
@@ -398,7 +339,7 @@ function submitEmailProforma() {
                       <div>
                         <div class="font-title-md text-sm text-on-surface font-bold">{{ item.name }}</div>
                         <div class="font-code-num text-xs text-primary font-semibold">
-                          REF: {{ item.ref }} • {{ formatBIF(item.price) }} BIF / unité
+                          REF: {{ item.ref }} • {{ formatPrice(item.price) }} / unité
                         </div>
                       </div>
                       <div class="flex items-center gap-2 self-end sm:self-center">
@@ -752,10 +693,10 @@ function submitEmailProforma() {
                 </div>
                 <a
                   class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface-container-low text-primary hover:bg-surface-container font-label-md text-label-md text-xs font-semibold transition-colors"
-                  href="tel:+25767405262"
+                  :href="`tel:+${settings.contact.whatsapp}`"
                 >
                   <span class="material-symbols-outlined text-sm">call</span>
-                  <span>+257 67 40 52 62</span>
+                  <span>{{ settings.contact.phone }}</span>
                 </a>
               </div>
             </div>
@@ -820,7 +761,7 @@ function submitEmailProforma() {
                     >
                       <span class="truncate">{{ item.label }}</span>
                       <span class="font-code-num text-xs text-primary font-bold shrink-0">
-                        {{ formatBIF(item.subtotal) }} BIF
+                        {{ formatPrice(item.subtotal) }}
                       </span>
                     </li>
                   </ul>
@@ -861,7 +802,7 @@ function submitEmailProforma() {
                     target="_blank"
                   >
                     <span class="material-symbols-outlined text-base">chat</span>
-                    <span>Envoyer sur WhatsApp (+257 67 40 52 62)</span>
+                    <span>Envoyer sur WhatsApp ({{ settings.contact.phone }})</span>
                   </a>
                   <button
                     class="flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md font-semibold transition-all shadow-sm text-xs"

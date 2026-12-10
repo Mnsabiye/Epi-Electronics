@@ -1,6 +1,7 @@
 <script setup>
+import { waLink } from '../data/store.js'
 import { ref, computed } from 'vue'
-import { products, formatBIF, addToQuoteBatch } from '../data/products.js'
+import { products, formatPrice, addToQuoteBatch } from '../data/products.js'
 
 const selectedTab = ref('all')
 const addedFeedbackSlug = ref('')
@@ -108,7 +109,7 @@ function handleQuickQuoteAdd(product) {
 
           <div class="pt-2.5 border-t border-surface-container-highest/40">
             <div class="font-headline-sm text-primary font-bold">
-              {{ formatBIF(product.price) }} BIF
+              {{ formatPrice(product.price) }}
             </div>
             <span class="font-label-sm text-[11px] text-on-surface-variant block mb-2.5 truncate">
               {{ product.priceSubtext || 'Tarif HTVA (Facture OBR)' }}
@@ -128,7 +129,7 @@ function handleQuickQuoteAdd(product) {
 
               <a
                 class="w-full inline-flex items-center justify-center gap-1 bg-primary text-on-primary hover:bg-primary-container font-label-md text-xs py-2 rounded-xl transition-all shadow-sm"
-                :href="`https://wa.me/25767405262?text=${encodeURIComponent('Commande / Devis ' + product.name + ' (' + formatBIF(product.price) + ' BIF)')}`"
+                :href="waLink('Commande / Devis ' + product.name + ' (' + formatPrice(product.price) + ')')"
                 rel="noopener"
                 target="_blank"
               >

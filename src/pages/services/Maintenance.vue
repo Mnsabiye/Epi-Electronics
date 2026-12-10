@@ -1,4 +1,5 @@
 <script setup>
+import { waLink } from '../../data/store.js'
 </script>
 
 <template>
@@ -31,7 +32,7 @@
               <span class="material-symbols-outlined text-base">arrow_forward</span>
             </router-link>
             <a
-              href="https://wa.me/25767405262?text=Bonjour%20EPI%20Electronics,%20urgence%20SAV%20/%20Maintenance%20IT"
+              :href="waLink('Bonjour EPI Electronics, urgence SAV / Maintenance IT')"
               target="_blank"
               rel="noopener"
               class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#dcfce7] text-[#15803d] hover:bg-[#22c55e] hover:text-white font-label-md text-xs font-bold transition-all"

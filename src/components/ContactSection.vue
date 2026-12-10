@@ -1,4 +1,5 @@
 <script setup>
+import { settings, waLink } from '../data/store.js'
 import { ref } from 'vue'
 
 const formName = ref('')
@@ -11,7 +12,7 @@ function submitDevis() {
   if (!formName.value.trim() || !formPhone.value.trim()) return
   submitted.value = true
   const msg = `Bonjour EPI Electronics,\n*Organisation:* ${formName.value}\n*Contact:* ${formPhone.value}\n*Catégorie:* ${formCategory.value}\n*Détails:* ${formDetails.value || 'Demande de cotation rapide'}`
-  window.open(`https://wa.me/25767405262?text=${encodeURIComponent(msg)}`, '_blank', 'noopener')
+  window.open(waLink(msg), '_blank', 'noopener')
 }
 </script>
 
@@ -36,13 +37,13 @@ function submitDevis() {
               <div class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-sm text-primary-fixed-dim">call</span>
                 <span>
-                  Ligne directe: <strong class="text-white">+257 67 40 52 62</strong>
+                  Ligne directe: <strong class="text-white">{{ settings.contact.phone }}</strong>
                 </span>
               </div>
               <div class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-sm text-primary-fixed-dim">mail</span>
                 <span>
-                  Email: <strong class="text-white">commercial@epielectronics.bi</strong>
+                  Email: <strong class="text-white">{{ settings.contact.email }}</strong>
                 </span>
               </div>
               <div class="flex items-center gap-2">
