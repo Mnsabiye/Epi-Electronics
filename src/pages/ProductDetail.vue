@@ -123,7 +123,7 @@ function goToExpressQuote() {
                 <span class="font-headline-lg text-primary font-extrabold font-code-num">
                   {{ formatBIF(product.price) }}
                 </span>
-                <span v-if="product.price != null" class="font-title-md text-on-surface font-bold">BIF TTC</span>
+                <span v-if="product.price != null" class="font-title-md text-on-surface font-bold">BIF HTVA</span>
               </div>
               <span class="font-label-sm text-xs text-on-surface-variant block mt-0.5">
                 {{ product.priceSubtext }}

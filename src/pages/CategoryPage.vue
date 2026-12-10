@@ -154,7 +154,7 @@ function handleAddToQuote(product) {
                   <span class="font-headline-sm text-headline-sm text-primary font-bold">
                     {{ formatBIF(product.price) }}
                   </span>
-                  <span class="font-label-md text-label-md text-on-surface font-semibold" v-if="product.price != null">BIF TTC</span>
+                  <span class="font-label-md text-label-md text-on-surface font-semibold" v-if="product.price != null">BIF HTVA</span>
                 </div>
                 <span class="font-label-sm text-label-sm text-on-surface-variant truncate">
                   {{ product.priceSubtext }}

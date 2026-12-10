@@ -82,7 +82,7 @@ const routes = [
         name: 'Contact',
         component: () => import('../pages/Contact.vue'),
         meta: {
-            title: 'Contactez-nous - Formulaire de Commande | EpiElectronics Burundi'
+            title: 'Contactez-nous - WhatsApp & E-mail | EpiElectronics Burundi'
         }
     },
     {

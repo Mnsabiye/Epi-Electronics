@@ -218,7 +218,7 @@ function handleRfqSubmit() {
               <span class="text-primary font-semibold">Catalogue Matériel</span>
             </div>
             <div class="hidden sm:flex items-center gap-space-md">
-              <span>Dédouanement OBR conforme • Facturation BIF HT / TTC</span>
+              <span>Dédouanement OBR conforme • Facturation BIF HTVA</span>
             </div>
           </div>
 
@@ -389,7 +389,7 @@ function handleRfqSubmit() {
                 <span class="font-label-md text-label-md text-on-surface uppercase tracking-wider font-bold">
                   Budget Unitaire (BIF)
                 </span>
-                <span class="font-code-num text-xs text-primary font-semibold">TTC</span>
+                <span class="font-code-num text-xs text-primary font-semibold">HTVA</span>
               </div>
               <div class="space-y-2">
                 <input
@@ -608,7 +608,7 @@ function handleRfqSubmit() {
                       <span class="font-headline-sm text-headline-sm text-primary font-bold">
                         {{ formatBIF(product.price) }}
                       </span>
-                      <span class="font-label-md text-label-md text-on-surface font-semibold" v-if="product.price != null">BIF TTC</span>
+                      <span class="font-label-md text-label-md text-on-surface font-semibold" v-if="product.price != null">BIF HTVA</span>
                     </div>
                     <span class="font-label-sm text-label-sm text-on-surface-variant truncate">
                       {{ product.priceSubtext }}

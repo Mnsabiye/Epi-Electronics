@@ -18,7 +18,7 @@ const currentStep = ref(1)
 const besoinType = ref('Équipement Matériel Hardware')
 
 // Standard configurator equipment lines (matching Stitch Step 2)
-const equipmentLines = ref(settings.quote_lines.map((l) => ({ ...l })))
+const equipmentLines = ref(settings.quote_lines.map((l) => ({ ...l, checked: false })))
 
 // Step 3: Deployment
 const tailleParc = ref('1 à 5 postes')
@@ -26,15 +26,27 @@ const delai = ref('Immédiat (Stock Bujumbura)')
 const ville = ref('Bujumbura Mairie')
 
 // Step 4: Organization
-const clientSociete = ref('Banque Commerciale du Burundi')
-const clientNif = ref('4000129481/OBR')
-const clientNom = ref('Aimé Hakizimana')
-const clientEmail = ref('direction.it@societe.bi')
-const clientPhone = ref('67 40 52 62')
+const clientSociete = ref('')
+const clientNif = ref('')
+const clientNom = ref('')
+const clientEmail = ref('')
+const clientPhone = ref('')
 const clientNotes = ref('')
 
-// Toast state
-const showToast = ref(false)
+// Errors are shown only after a first attempt to send
+const attempted = ref(false)
+
+const phoneDigits = computed(() => clientPhone.value.replace(/\D/g, '').replace(/^(00)?257(?=\d{8}$)/, ''))
+
+const errors = computed(() => {
+  const e = {}
+  if (!clientSociete.value.trim()) e.societe = 'Indiquez votre organisation.'
+  if (!clientNom.value.trim()) e.nom = 'Indiquez le nom du responsable.'
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clientEmail.value.trim())) e.email = 'Indiquez une adresse e-mail valide.'
+  if (phoneDigits.value.length !== 8) e.phone = 'Indiquez un numéro à 8 chiffres.'
+  return e
+})
+const isValid = computed(() => Object.keys(errors.value).length === 0)
 
 onMounted(() => {
   if (route.query.product) {
@@ -88,24 +100,56 @@ const totalAmount = computed(() =>
   activeLines.value.reduce((acc, item) => acc + (item.subtotal ?? 0), 0)
 )
 
-const whatsappHref = computed(() => {
-  const linesStr =
-    activeLines.value.length > 0
-      ? activeLines.value
-          .map((i) => `- ${i.label} (${formatPrice(i.subtotal)})`)
-          .join('\n')
-      : '- À définir avec un ingénieur commercial'
+function quoteMessage(bold) {
+  const b = (text) => (bold ? `*${text}*` : text)
+  const lines = activeLines.value.length
+    ? activeLines.value.map((i) => `• ${i.label} : ${formatPrice(i.subtotal)}`)
+    : ['• À définir avec un conseiller']
+  const total = totalAmount.value > 0 ? `${formatBIF(totalAmount.value)} BIF HTVA` : 'Sur étude'
 
-  const msg = `Bonjour EPI Electronics Burundi ! Je souhaite un devis officiel :\n*Société:* ${clientSociete.value} (${clientNif.value})\n*Contact:* ${clientNom.value}\n*Besoin:* ${besoinType.value}\n*Parc:* ${tailleParc.value}\n*Délai:* ${delai.value}\n*Lieu:* ${ville.value}\n*Articles:*\n${linesStr}\n*Total Estimé:* ${formatBIF(totalAmount.value)} BIF HTVA${clientNotes.value ? '\n*Notes:* ' + clientNotes.value : ''}`
+  return [
+    'Bonjour EPI Electronics,',
+    '',
+    'Je souhaite recevoir un devis pour la demande suivante.',
+    '',
+    b('Client'),
+    `Organisation : ${clientSociete.value.trim()}`,
+    clientNif.value.trim() ? `NIF / RC : ${clientNif.value.trim()}` : null,
+    `Responsable : ${clientNom.value.trim()}`,
+    `E-mail : ${clientEmail.value.trim()}`,
+    `Téléphone : +257 ${phoneDigits.value}`,
+    '',
+    b('Projet'),
+    `Besoin : ${besoinType.value}`,
+    `Parc : ${tailleParc.value}`,
+    `Délai : ${delai.value}`,
+    `Livraison : ${ville.value}`,
+    '',
+    b('Articles'),
+    ...lines,
+    '',
+    `${b('Total estimatif')} : ${total}`,
+    clientNotes.value.trim() ? `\n${b('Précisions')}\n${clientNotes.value.trim()}` : null,
+    '',
+    'Cordialement,',
+    clientNom.value.trim()
+  ].filter((line) => typeof line === 'string').join('\n')
+}
 
-  return waLink(msg)
-})
+function validate() {
+  attempted.value = true
+  if (!isValid.value) goToStep(4)
+  return isValid.value
+}
 
-function submitEmailProforma() {
-  showToast.value = true
-  setTimeout(() => {
-    showToast.value = false
-  }, 5000)
+function sendWhatsApp() {
+  if (validate()) window.open(waLink(quoteMessage(true)), '_blank', 'noopener')
+}
+
+function sendEmail() {
+  if (!validate()) return
+  const subject = encodeURIComponent(`Demande de devis - ${clientSociete.value.trim()}`)
+  window.location.href = `mailto:${settings.contact.email}?subject=${subject}&body=${encodeURIComponent(quoteMessage(false))}`
 }
 </script>
 
@@ -587,51 +631,65 @@ function submitEmailProforma() {
 
                   <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md mb-space-lg">
                     <div>
-                      <label class="block font-label-md text-label-md text-on-surface mb-1 text-xs font-semibold">
+                      <label for="quote-company" class="block font-label-md text-label-md text-on-surface mb-1 text-xs font-semibold">
                         Raison Sociale / Organisation *
                       </label>
                       <input
                         v-model="clientSociete"
+                        id="quote-company"
+                        autocomplete="organization"
+                        :aria-invalid="attempted && !!errors.societe"
                         class="w-full px-3 py-2 rounded-lg bg-surface-container-low border border-surface-container-highest/60 font-body-sm text-body-sm text-on-surface focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary"
-                        placeholder="ex: Banque Commerciale du Burundi"
+                        placeholder="Nom de votre organisation"
                         type="text"
                       />
+                      <p v-if="attempted && errors.societe" class="mt-1 text-xs text-red-700" role="alert">{{ errors.societe }}</p>
                     </div>
                     <div>
-                      <label class="block font-label-md text-label-md text-on-surface mb-1 text-xs font-semibold">
+                      <label for="quote-nif" class="block font-label-md text-label-md text-on-surface mb-1 text-xs font-semibold">
                         Numéro NIF / Registre de Commerce (OBR)
                       </label>
                       <input
                         v-model="clientNif"
+                        id="quote-nif"
+                        autocomplete="off"
                         class="w-full px-3 py-2 rounded-lg bg-surface-container-low border border-surface-container-highest/60 font-body-sm text-body-sm text-on-surface focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary"
-                        placeholder="ex: 4000129481/OBR"
+                        placeholder="Facultatif"
                         type="text"
                       />
                     </div>
                     <div>
-                      <label class="block font-label-md text-label-md text-on-surface mb-1 text-xs font-semibold">
+                      <label for="quote-name" class="block font-label-md text-label-md text-on-surface mb-1 text-xs font-semibold">
                         Nom du Responsable ou Chargé IT *
                       </label>
                       <input
                         v-model="clientNom"
+                        id="quote-name"
+                        autocomplete="name"
+                        :aria-invalid="attempted && !!errors.nom"
                         class="w-full px-3 py-2 rounded-lg bg-surface-container-low border border-surface-container-highest/60 font-body-sm text-body-sm text-on-surface focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary"
-                        placeholder="ex: M. Hakizimana Aimé"
+                        placeholder="Prénom et nom"
                         type="text"
                       />
+                      <p v-if="attempted && errors.nom" class="mt-1 text-xs text-red-700" role="alert">{{ errors.nom }}</p>
                     </div>
                     <div>
-                      <label class="block font-label-md text-label-md text-on-surface mb-1 text-xs font-semibold">
+                      <label for="quote-email" class="block font-label-md text-label-md text-on-surface mb-1 text-xs font-semibold">
                         Courriel Professionnel *
                       </label>
                       <input
                         v-model="clientEmail"
+                        id="quote-email"
+                        autocomplete="email"
+                        :aria-invalid="attempted && !!errors.email"
                         class="w-full px-3 py-2 rounded-lg bg-surface-container-low border border-surface-container-highest/60 font-body-sm text-body-sm text-on-surface focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary"
-                        placeholder="ex: direction.it@banque.bi"
+                        placeholder="nom@organisation.bi"
                         type="email"
                       />
+                      <p v-if="attempted && errors.email" class="mt-1 text-xs text-red-700" role="alert">{{ errors.email }}</p>
                     </div>
                     <div class="md:col-span-2">
-                      <label class="block font-label-md text-label-md text-on-surface mb-1 text-xs font-semibold">
+                      <label for="quote-phone" class="block font-label-md text-label-md text-on-surface mb-1 text-xs font-semibold">
                         Numéro WhatsApp / Téléphone direct (+257) *
                       </label>
                       <div class="flex items-center">
@@ -640,11 +698,15 @@ function submitEmailProforma() {
                         </span>
                         <input
                           v-model="clientPhone"
+                        id="quote-phone"
+                        autocomplete="tel-national"
+                        :aria-invalid="attempted && !!errors.phone"
                           class="w-full px-3 py-2 rounded-r-lg bg-surface-container-low border border-surface-container-highest/60 font-body-sm text-body-sm text-on-surface focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary"
-                          placeholder="67 40 52 62"
+                          placeholder="8 chiffres"
                           type="tel"
                         />
                       </div>
+                      <p v-if="attempted && errors.phone" class="mt-1 text-xs text-red-700" role="alert">{{ errors.phone }}</p>
                     </div>
                     <div class="md:col-span-2">
                       <label class="block font-label-md text-label-md text-on-surface mb-1 text-xs font-semibold">
@@ -668,10 +730,11 @@ function submitEmailProforma() {
                       <span class="material-symbols-outlined text-base">arrow_back</span>
                       <span>Retour</span>
                     </button>
-                    <span class="font-label-sm text-label-sm text-emerald-600 flex items-center gap-1 font-semibold text-xs">
+                    <span v-if="isValid" class="font-label-sm text-label-sm text-emerald-600 flex items-center gap-1 font-semibold text-xs">
                       <span class="material-symbols-outlined text-sm">check_circle</span>
-                      <span>Formulaire validé</span>
+                      <span>Prêt à envoyer</span>
                     </span>
+                    <span v-else class="text-xs text-on-surface-variant">* Champs obligatoires</span>
                   </div>
                 </div>
               </form>
@@ -795,23 +858,25 @@ function submitEmailProforma() {
                 </div>
 
                 <div class="flex flex-col gap-2 mb-3">
-                  <a
-                    :href="whatsappHref"
-                    class="group flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-lg bg-[#25d366] hover:bg-[#20ba5a] text-white font-label-md text-label-md font-semibold transition-all shadow-sm text-xs"
-                    rel="noopener"
-                    target="_blank"
+                  <button
+                    class="flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-lg bg-[#25d366] hover:bg-[#20ba5a] text-white font-label-md text-label-md font-semibold transition-all shadow-sm text-xs"
+                    type="button"
+                    @click="sendWhatsApp"
                   >
                     <span class="material-symbols-outlined text-base">chat</span>
-                    <span>Envoyer sur WhatsApp ({{ settings.contact.phone }})</span>
-                  </a>
+                    <span>Envoyer sur WhatsApp</span>
+                  </button>
                   <button
                     class="flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md font-semibold transition-all shadow-sm text-xs"
                     type="button"
-                    @click="submitEmailProforma"
+                    @click="sendEmail"
                   >
-                    <span class="material-symbols-outlined text-base">picture_as_pdf</span>
-                    <span>Télécharger / Recevoir Proforma (PDF)</span>
+                    <span class="material-symbols-outlined text-base">mail</span>
+                    <span>Envoyer par e-mail</span>
                   </button>
+                  <p v-if="attempted && !isValid" class="text-xs text-red-700" role="alert">
+                    Complétez vos coordonnées (étape 4) avant d’envoyer.
+                  </p>
                 </div>
 
                 <div class="pt-2 border-t border-surface-container-highest/60 space-y-1.5 font-label-sm text-label-sm text-on-surface-variant text-[11px]">
@@ -889,28 +954,6 @@ function submitEmailProforma() {
         </div>
       </section>
 
-      <!-- Toast Notification -->
-      <div
-        v-if="showToast"
-        class="fixed bottom-6 left-6 z-50 max-w-md bg-surface-container-lowest rounded-xl shadow-2xl border border-surface-container-highest p-space-md flex items-center gap-space-sm"
-      >
-        <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
-          <span class="material-symbols-outlined">check_circle</span>
-        </div>
-        <div class="flex-1">
-          <div class="font-title-md text-title-md text-on-surface font-bold">Demande enregistrée !</div>
-          <div class="font-body-sm text-body-sm text-on-surface-variant">
-            La proforma officielle vous a été expédiée par courriel ({{ clientEmail }}).
-          </div>
-        </div>
-        <button
-          class="text-on-surface-variant hover:text-on-surface p-1"
-          type="button"
-          @click="showToast = false"
-        >
-          <span class="material-symbols-outlined text-lg">close</span>
-        </button>
-      </div>
     </div>
   </main>
 </template>

@@ -129,7 +129,7 @@ import { settings } from '../data/store.js'
       <div class="pt-space-md border-t border-surface-container-highest/60 flex flex-col md:flex-row items-center justify-between gap-space-sm font-label-sm text-label-sm">
         <p>© {{ new Date().getFullYear() }} EPI Electronics Burundi. Tous droits réservés. Registre de Commerce Bujumbura.</p>
         <p class="text-on-surface-variant">
-          Tarifs affichés en BIF (Francs Burundais) avec options HTVA et TTC conformes OBR.
+          Tarifs affichés en BIF (Francs Burundais), hors TVA (HTVA).
         </p>
       </div>
     </div>
